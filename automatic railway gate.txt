@@ -1,0 +1,55 @@
+#include <Servo.h>
+
+// Define pins
+const int irSensor1 = 2;   // IR sensor before gate
+const int irSensor2 = 3;   // IR sensor after gate
+const int buzzer = 8;      // Buzzer pin
+const int servoPin = 9;    // Servo motor pin
+
+Servo gateServo;
+
+// Define gate positions
+const int gateClosed = 90; // Angle for gate closed
+const int gateOpen = 0;    // Angle for gate open
+
+void setup() {
+  // Attach servo and initialize pins
+  gateServo.attach(servoPin);
+  pinMode(irSensor1, INPUT);
+  pinMode(irSensor2, INPUT);
+  pinMode(buzzer, OUTPUT);
+
+  // Start with gate open and buzzer off
+  gateServo.write(gateOpen);
+  digitalWrite(buzzer, LOW);
+  
+  Serial.begin(9600);
+}
+
+void loop() {
+  // Check for train approaching
+  if (digitalRead(irSensor1) == LOW) {
+    Serial.println("🚂 Train Approaching - Closing Gate");
+
+    // Buzzer alert before gate closes
+    for (int i = 0; i < 3; i++) {
+      digitalWrite(buzzer, HIGH);
+      delay(300);
+      digitalWrite(buzzer, LOW);
+      delay(300);
+    }
+
+    // Close the gate
+    gateServo.write(gateClosed);
+    delay(1000); // Small delay to let servo settle
+  }
+
+  // Check for train passed
+  if (digitalRead(irSensor2) == LOW) {
+    Serial.println("✅ Train Passed - Opening Gate");
+
+    // Open the gate
+    gateServo.write(gateOpen);
+    delay(1000);
+  }
+}
